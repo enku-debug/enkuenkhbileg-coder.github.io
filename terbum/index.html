@@ -35,10 +35,9 @@ button:disabled{opacity:.4;cursor:default}
 .c.cor{font-weight:800;font-size:max(8px,1.55cqw);background:linear-gradient(135deg,#8a1f2d,#5a101a)}
 .c.cor svg{width:52%;height:auto}
 .c.mort .tx{opacity:.4}.c.mort::after{content:'БАРЬЦАА';position:absolute;inset:auto 0 30% 0;font-size:max(6px,1cqw);color:#fff;background:#000a;font-weight:700}
-.own{position:absolute;left:0;right:0;bottom:0;height:max(7px,1.5cqw);border-top:1px solid #fff8}
-.sl .own{left:0;right:auto;top:0;bottom:0;width:max(7px,1.5cqw);height:auto;border:0;border-right:1px solid #fff8}
-.sr .own{right:0;left:auto;top:0;bottom:0;width:max(7px,1.5cqw);height:auto;border:0;border-left:1px solid #fff8}
-.st .own{top:0;bottom:auto;border:0;border-bottom:1px solid #fff8}
+.own{flex:0 0 20%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#fff;font-size:max(8px,1.5cqw);text-shadow:0 1px 2px #000a;background-image:repeating-linear-gradient(45deg,#fff3 0 3px,transparent 3px 7px)!important;background-blend-mode:normal}
+.sb .own{border-top:2px solid #fff}.st .own{border-bottom:2px solid #fff}.sl .own{border-right:2px solid #fff;flex-basis:18%}.sr .own{border-left:2px solid #fff;flex-basis:18%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}.leg i{display:inline-block;width:22px;height:12px;vertical-align:-1px;margin-right:6px;border-radius:2px}
 .g{display:inline-block;width:max(5px,1.1cqw);height:max(4px,.9cqw);background:#fff;border-radius:50% 50% 1px 1px;box-shadow:inset 0 -1px #c33}
 .o{display:inline-block;width:max(9px,1.9cqw);height:max(6px,1.2cqw);background:#c92a2a;border:1px solid #ffd76a;border-radius:40% 40% 1px 1px}
 .ctr{grid-row:2/11;grid-column:2/11;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:3cqw 2cqw 0;gap:1.6cqw}
@@ -115,7 +114,7 @@ button:disabled{opacity:.4;cursor:default}
     <section class="box"><h2>Тоглогчид</h2><div id="pls"></div></section>
     <section class="box" id="act"></section>
     <section class="box" id="trd" hidden></section>
-    <section class="box" id="det"><h2>Газрын карт</h2><p class="note">Самбар дээрх нүдэн дээр дарж дэлгэрэнгүйг харна. Өөрийн ээлжинд гэр барих, барьцаалах боломжтой.</p></section>
+    <section class="box" id="det"><h2>Газрын карт</h2><p class="note">Самбар дээрх нүдэн дээр дарж дэлгэрэнгүйг харна. Өөрийн ээлжинд гэр барих, барьцаалах боломжтой.</p><div class="leg"><span><i style="background:#d42a2a"></i>Дотор тал: газрын бүлэг</span><span><i style="background:#2a6fdb repeating-linear-gradient(45deg,#fff3 0 3px,transparent 3px 7px)"></i>Гадна тал, үсэгтэй: эзэмшигч</span></div></section>
     <section class="box"><h2>Тэмдэглэл</h2><ul id="log"></ul></section>
   </aside>
 </main>
@@ -248,15 +247,16 @@ const myTurn=S=>{if(!inGame(S)||S.phase==='over')return false;const p=S.players[
 const driver=S=>S.mode==='local'||S.host===me;
 function say(h){$('#act').innerHTML=`<p>${h}</p>`}
 function buttons(h,o){$('#act').innerHTML=`<p>${h}</p><div class="btns">${o.map(x=>`<button data-k="${x[0]}" class="${x[2]||''}">${x[1]}</button>`).join('')}</div>`}
+const tag=(S,k)=>{const f=n=>([...String(n).trim()][0]||'?').toUpperCase(),c=f(S.players[k].name);return S.players.some((p,j)=>j!==k&&f(p.name)===c)?c+(k+1):c};
 function renderBoard(S){if(!inGame(S))S=null;
  B.forEach(s=>{const el=cells[s.i];if(s.i%10===0){el.innerHTML=`<div class="tx">${ICON[s.type]}<span>${s.name}</span>${s.type==='go'?'<span class="pr">+'+T(200)+'</span>':''}</div>`;return}
   const h=S?S.h[s.i]:0,o=S?S.own[s.i]:-1,mt=S?S.mt[s.i]:0;
   const band=s.g?`<div class="band" style="background:${GC[s.g]}">${h===5?'<i class="o"></i>':'<i class="g"></i>'.repeat(h)}</div>`:'';
   const ic={chance:'<b style="font-size:1.8em;color:#f6d98a">?</b>',chest:'<b style="font-size:1.5em;color:#f6d98a">◆</b>',tax:'<b style="color:#f6d98a">₮</b>',rail:'<b style="color:#f6d98a">⇄</b>',util:'<b style="color:#f6d98a">ϟ</b>'}[s.type]||'';
-  el.className='c '+el.dataset.side+(mt?' mort':'')+(el.classList.contains('flash')?' flash':'');el.style.boxShadow=o>=0&&S.players[o]?`inset 0 0 0 max(3px,.55cqw) ${esc(S.players[o].color)}`:'';
-  el.innerHTML=band+`<div class="tx">${ic}<span>${s.name}</span>${s.price?`<span class="pr">${T(s.price)}</span>`:''}</div>`+(o>=0&&S.players[o]?`<i class="own" style="background:${esc(S.players[o].color)}"></i>`:'')})}
+  el.className='c '+el.dataset.side+(mt?' mort':'')+(el.classList.contains('flash')?' flash':'');
+  el.innerHTML=band+`<div class="tx">${ic}<span>${s.name}</span>${s.price?`<span class="pr">${T(s.price)}</span>`:''}</div>`+(o>=0&&S.players[o]?`<i class="own" style="background:${esc(S.players[o].color)}" title="${esc(S.players[o].name)}">${esc(tag(S,o))}</i>`:'')})}
 function renderPlayers(S){const ps=S?S.players:[];
- $('#pls').innerHTML=ps.map((p,k)=>{const n=inGame(S)?S.own.filter(x=>x===k).length:0;return `<div class="pl${inGame(S)&&k===S.cur&&S.phase!=='over'?' on':''}${p.out?' out':''}">${fig(esc(p.color),p.girl)}<div class="n">${esc(p.name)}${p.uid&&p.uid===me?' (та)':''}<small>${p.bot?'Бот':'Хүн'}${inGame(S)?` · ${n} газар${p.jail?' · хоригдсон':''}${p.free?' · эрх '+p.free:''}`:''}${S.host&&p.uid===S.host?' · хост':''}</small></div>${inGame(S)?`<div class="m">${T(p.money)}</div>`:''}</div>`}).join('')||'<p class="note">Тоглоом эхлээгүй байна.</p>'}
+ $('#pls').innerHTML=ps.map((p,k)=>{const n=inGame(S)?S.own.filter(x=>x===k).length:0;return `<div class="pl${inGame(S)&&k===S.cur&&S.phase!=='over'?' on':''}${p.out?' out':''}">${fig(esc(p.color),p.girl)}<div class="n">${inGame(S)?`<span class="own" style="display:inline-flex;width:auto;padding:0 6px;margin-right:6px;border-radius:4px;background:${esc(p.color)};font-size:12px;border:0">${esc(tag(S,k))}</span>`:''}${esc(p.name)}${p.uid&&p.uid===me?' (та)':''}<small>${p.bot?'Бот':'Хүн'}${inGame(S)?` · ${n} газар${p.jail?' · хоригдсон':''}${p.free?' · эрх '+p.free:''}`:''}${S.host&&p.uid===S.host?' · хост':''}</small></div>${inGame(S)?`<div class="m">${T(p.money)}</div>`:''}</div>`}).join('')||'<p class="note">Тоглоом эхлээгүй байна.</p>'}
 function renderTokens(S){
  if(!inGame(S)){toks.forEach(t=>t.remove());toks=[];disp=[];return}
  if(toks.length!==S.players.length){toks.forEach(t=>t.remove());toks=S.players.map(p=>{const e=document.createElement('div');e.className='tok';e.innerHTML=fig(esc(p.color),p.girl);board.appendChild(e);return e});disp=S.players.map(p=>p.pos)}
