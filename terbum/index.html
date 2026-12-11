@@ -128,7 +128,7 @@ button:disabled{opacity:.4;cursor:default}
     <div class="box"><h2>Хувь заяа ба Сан хөмрөг</h2><p>Эдгээр нүдэнд буувал карт сугална: наадамд түрүүлэх, айрагдах, зуд, торгууль, өөр газар руу шилжих гэх мэт. «Үнэгүй гарах эрх» картыг хадгалж Хорих газраас гарахад ашиглана.</p></div>
     <div class="box"><h2>Хорих газар</h2><ul><li>«Хорих газар руу» нүд, карт эсвэл 3 дубль хорино.</li><li>Гарах: ₮50 төлөх, эрхийн карт ашиглах, эсвэл дубль хаях.</li><li>3 ээлж дубль буухгүй бол ₮50 төлж гарна.</li></ul></div>
     <div class="box"><h2>Барьцаа ба дампуурал</h2><ul><li>Мөнгө дутвал газрыг үнийн хагасаар барьцаалж болно; барьцаатай газраас түрээс авахгүй.</li><li>Барьцаа чөлөөлөх: хагас үнэ + 10%.</li><li>Өрөө төлж чадахгүй бол гэрүүд, дараа нь газрууд автоматаар зарагдана. Тэгсэн ч хүрэлцэхгүй бол дампуурч, хөрөнгө нь зээлдүүлэгчид шилжинэ.</li></ul></div>
-    <div class="box"><h2>Арилжаа</h2><ul><li>Өөрийн ээлжинд «Арилжаа санал болгох» дарж хэнтэй солилцохоо сонгоно.</li><li>Хоёр талын газар, нэмэлт мөнгийг сонгоод санал илгээнэ.</li><li>Нөгөө тоглогч «Зөвшөөрөх» эсвэл «Татгалзах» дарна. Ботууд ашигтай саналыг л авна.</li><li>Гэртэй өнгийн газрыг солихгүй. Барьцаатай газар барьцаатайгаа шилжинэ.</li><li>Ээлж дуусахад хариулаагүй санал цуцлагдана.</li></ul></div>
+    <div class="box"><h2>Арилжаа</h2><ul><li>Өөрийн ээлжинд «Арилжаа санал болгох» дарж хэнтэй солилцохоо сонгоно.</li><li>Хоёр талын газар ба/эсвэл мөнгийг сонгоод санал илгээнэ. Газаргүйгээр зөвхөн мөнгө өгч, авч болно.</li><li>Нөгөө тоглогч «Зөвшөөрөх» эсвэл «Татгалзах» дарна. Ботууд ашигтай саналыг л авна.</li><li>Гэртэй өнгийн газрыг солихгүй. Барьцаатай газар барьцаатайгаа шилжинэ.</li><li>Ээлж дуусахад хариулаагүй санал цуцлагдана.</li></ul></div>
     <div class="box"><h2>НААДАМ</h2><p>Энэ буланд буувал зүгээр амарна — юу ч төлөхгүй.</p><p class="note">Дуудлага худалдаа ороогүй.</p></div>
     <div class="box"><h2>Онлайнаар найзуудтайгаа</h2><ul><li>«Онлайн» → «Өрөө үүсгэх» дарж 4 үсэгтэй код авна.</li><li>Найзууд нь энэ хуудсыг нээж «Өрөөнд орох»-д кодоо оруулна.</li><li>Хост бот нэмж, «Эхлэх» дарна. Хүн бүр өөрийн ээлжинд өөрийн төхөөрөмжөөс тоглоно.</li><li>Хуудсаа хаагаад дахин орвол тоглоом үргэлжилнэ.</li></ul></div>
   </div>
@@ -204,7 +204,7 @@ const money=v=>Math.max(0,Math.floor(+v||0));
 const tradeable=(S,k)=>B.filter(s=>S.own[s.i]===k&&!gH(S,s.i)).map(s=>s.i);
 function validTrade(S,t){const A=S.players[t.from],Bp=S.players[t.to];if(!A||!Bp||A.out||Bp.out||t.from===t.to)return false;
  if(!t.give.every(i=>S.own[i]===t.from&&!gH(S,i))||!t.get.every(i=>S.own[i]===t.to&&!gH(S,i)))return false;
- if(t.gm>A.money||t.tm>Bp.money)return false;return t.give.length+t.get.length+t.gm+t.tm>0&&(t.give.length||t.get.length)}
+ if(t.gm>A.money||t.tm>Bp.money)return false;return t.give.length+t.get.length+t.gm+t.tm>0}
 const tdesc=t=>`{${t.from}} өгөх: ${t.give.map(i=>B[i].name).join(', ')||'—'}${t.gm?' + '+T(t.gm):''} · {${t.to}} өгөх: ${t.get.map(i=>B[i].name).join(', ')||'—'}${t.tm?' + '+T(t.tm):''}`;
 function botTrade(S){const t=S.trade,b=S.players[t.to];const recv=t.give.reduce((a,i)=>a+tval(S,i),0)+t.gm,give=t.get.reduce((a,i)=>a+tval(S,i),0)+t.tm;return b.money-t.tm>=60&&recv>=give*1.25}
 function reduce(S,a){const k=S.cur,p=S.players[k];
@@ -317,7 +317,7 @@ function renderTrade(S){const box=$('#trd');
   box.innerHTML=`<h2>Арилжааны санал</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${col(t.from,t.give,t.gm)}${col(t.to,t.get,t.tm)}</div>${btn.length?`<div class="btns" style="margin-top:10px">${btn.join('')}</div>`:`<p class="note">${pname(S,t.to)} хариулахыг хүлээж байна…</p>`}`;return}
  if(!myTurn(S)||!['roll','end','jail'].includes(S.phase)){box.hidden=true;tradeOpen=false;return}
  box.hidden=false;
- if(!tradeOpen){box.innerHTML=`<h2>Арилжаа</h2><p class="note">Бусад тоглогчтой газар, мөнгөө солилцох санал тавина.</p><div class="btns"><button data-tr="open">Арилжаа санал болгох</button></div>`;return}
+ if(!tradeOpen){box.innerHTML=`<h2>Арилжаа</h2><p class="note">Бусад тоглогчтой газар, мөнгөө солилцох санал тавина. Зөвхөн мөнгөөр ч болно.</p><div class="btns"><button data-tr="open">Арилжаа санал болгох</button></div>`;return}
  if(box.querySelector('#tf'))return;
  const k=S.cur,others=S.players.map((p,j)=>j).filter(j=>j!==k&&!S.players[j].out);if(!others.includes(tPartner))tPartner=others[0];
  const list=(own,cls)=>own.length?own.map(i=>`<label style="display:flex;align-items:center;gap:6px;font-size:14px;min-height:30px"><input type="checkbox" class="${cls}" value="${i}">${sqLabel(i)}${S.mt[i]?' <small class="note">(барьцаатай)</small>':''}</label>`).join(''):'<p class="note">Солих газар алга</p>';
@@ -331,7 +331,7 @@ $('#trd').addEventListener('click',e=>{const b=e.target.closest('button[data-tr]
 $('#trd').addEventListener('change',e=>{if(e.target.id==='tp'){tPartner=+e.target.value;$('#trd').innerHTML='';renderTrade(STATE)}});
 $('#trd').addEventListener('submit',e=>{e.preventDefault();const S=STATE,k=S.cur,f=e.target;const val=c=>[...f.querySelectorAll('.'+c+':checked')].map(x=>+x.value);
  const a={t:'tprop',to:tPartner,give:val('tg'),get:val('tt'),gm:money(f.querySelector('#tgm').value),tm:money(f.querySelector('#ttm').value)};
- const err=!a.give.length&&!a.get.length?'Дор хаяж нэг газар сонгоно уу.':a.gm>S.players[k].money?'Танд тэр хэмжээний мөнгө алга.':a.tm>S.players[tPartner].money?'Тэр тоглогчид тэр хэмжээний мөнгө алга.':'';
+ const err=!a.give.length&&!a.get.length&&!a.gm&&!a.tm?'Газар эсвэл мөнгөний дүн оруулна уу.':a.gm>S.players[k].money?'Танд тэр хэмжээний мөнгө алга.':a.tm>S.players[tPartner].money?'Тэр тоглогчид тэр хэмжээний мөнгө алга.':'';
  if(err){f.querySelector('#terr').textContent=err;return}tradeOpen=false;$('#trd').innerHTML='';apply(a)});
 /* ---------- setup: local + online ---------- */
 let NET='db',peer=null,conns=[],hostConn=null,isHost=false;
