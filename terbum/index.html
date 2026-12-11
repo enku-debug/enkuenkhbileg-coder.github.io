@@ -35,7 +35,10 @@ button:disabled{opacity:.4;cursor:default}
 .c.cor{font-weight:800;font-size:max(8px,1.55cqw);background:linear-gradient(135deg,#8a1f2d,#5a101a)}
 .c.cor svg{width:52%;height:auto}
 .c.mort .tx{opacity:.4}.c.mort::after{content:'БАРЬЦАА';position:absolute;inset:auto 0 30% 0;font-size:max(6px,1cqw);color:#fff;background:#000a;font-weight:700}
-.own{position:absolute;right:2px;bottom:2px;width:max(6px,1.1cqw);height:max(6px,1.1cqw);border-radius:50%;border:1px solid #fff}
+.own{position:absolute;left:0;right:0;bottom:0;height:max(7px,1.5cqw);border-top:1px solid #fff8}
+.sl .own{left:0;right:auto;top:0;bottom:0;width:max(7px,1.5cqw);height:auto;border:0;border-right:1px solid #fff8}
+.sr .own{right:0;left:auto;top:0;bottom:0;width:max(7px,1.5cqw);height:auto;border:0;border-left:1px solid #fff8}
+.st .own{top:0;bottom:auto;border:0;border-bottom:1px solid #fff8}
 .g{display:inline-block;width:max(5px,1.1cqw);height:max(4px,.9cqw);background:#fff;border-radius:50% 50% 1px 1px;box-shadow:inset 0 -1px #c33}
 .o{display:inline-block;width:max(9px,1.9cqw);height:max(6px,1.2cqw);background:#c92a2a;border:1px solid #ffd76a;border-radius:40% 40% 1px 1px}
 .ctr{grid-row:2/11;grid-column:2/11;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:3cqw 2cqw 0;gap:1.6cqw}
@@ -249,7 +252,7 @@ function renderBoard(S){if(!inGame(S))S=null;
   const h=S?S.h[s.i]:0,o=S?S.own[s.i]:-1,mt=S?S.mt[s.i]:0;
   const band=s.g?`<div class="band" style="background:${GC[s.g]}">${h===5?'<i class="o"></i>':'<i class="g"></i>'.repeat(h)}</div>`:'';
   const ic={chance:'<b style="font-size:1.8em;color:#f6d98a">?</b>',chest:'<b style="font-size:1.5em;color:#f6d98a">◆</b>',tax:'<b style="color:#f6d98a">₮</b>',rail:'<b style="color:#f6d98a">⇄</b>',util:'<b style="color:#f6d98a">ϟ</b>'}[s.type]||'';
-  el.className='c '+el.dataset.side+(mt?' mort':'');
+  el.className='c '+el.dataset.side+(mt?' mort':'');el.style.boxShadow=o>=0&&S.players[o]?`inset 0 0 0 max(3px,.55cqw) ${esc(S.players[o].color)}`:'';
   el.innerHTML=band+`<div class="tx">${ic}<span>${s.name}</span>${s.price?`<span class="pr">${T(s.price)}</span>`:''}</div>`+(o>=0&&S.players[o]?`<i class="own" style="background:${esc(S.players[o].color)}"></i>`:'')})}
 function renderPlayers(S){const ps=S?S.players:[];
  $('#pls').innerHTML=ps.map((p,k)=>{const n=inGame(S)?S.own.filter(x=>x===k).length:0;return `<div class="pl${inGame(S)&&k===S.cur&&S.phase!=='over'?' on':''}${p.out?' out':''}">${fig(esc(p.color),p.girl)}<div class="n">${esc(p.name)}${p.uid&&p.uid===me?' (та)':''}<small>${p.bot?'Бот':'Хүн'}${inGame(S)?` · ${n} газар${p.jail?' · хоригдсон':''}${p.free?' · эрх '+p.free:''}`:''}${S.host&&p.uid===S.host?' · хост':''}</small></div>${inGame(S)?`<div class="m">${T(p.money)}</div>`:''}</div>`}).join('')||'<p class="note">Тоглоом эхлээгүй байна.</p>'}
@@ -266,7 +269,7 @@ async function animate(S,g){
   const d=(to-from+40)%40,dir=d>=36?-1:1,n=dir>0?d:40-d,ms=n>14?70:120;
   for(let s=0;s<n;s++){if(g!==animGen)return;from=(from+dir+40)%40;disp[k]=from;place(k,from);const e=toks[k];e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop');await sleep(ms)}}}
 async function rollAnim(S){const d=[$('#d1'),$('#d2')];d.forEach(x=>x.classList.add('roll'));for(let k=0;k<6;k++){d.forEach(x=>x.innerHTML=face(d6()));await sleep(55)}d.forEach(x=>x.classList.remove('roll'));d[0].innerHTML=face(S.dice[0]);d[1].innerHTML=face(S.dice[1])}
-function renderEv(S){const e=$('#ev');if(!S||!S.ev)return;e.innerHTML=`<h3>${fmt(S,S.ev.t)}</h3>${fmt(S,S.ev.x)}`;if(S.ev.n!==shownEv){shownEv=S.ev.n;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
+function renderEv(S){const e=$('#ev');if(!S||!S.ev)return;e.innerHTML=`<h3>${fmt(S,S.ev.t)}</h3><div>${fmt(S,S.ev.x)}</div>`;if(S.ev.n!==shownEv){shownEv=S.ev.n;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
 function renderLog(S){$('#log').innerHTML=(S&&S.log||[]).map(x=>`<li>${fmt(S,x)}</li>`).join('')}
 function renderHeader(S){const on=S&&S.mode==='online';$('#room').innerHTML=on&&S.code?`Өрөө <b>${esc(S.code)}</b>`:'';$('#endBtn').disabled=!(inGame(S)&&S.phase!=='over'&&driver(S))}
 function renderAct(S){
