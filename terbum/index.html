@@ -84,7 +84,8 @@ button:disabled{opacity:.4;cursor:default}
 .fld{display:flex;gap:8px;margin:8px 0}.fld input{flex:1;font:16px Rubik;min-height:44px;border-radius:8px;border:1px solid #c99a3a;background:#2c070c;color:var(--ink);padding:0 10px}
 .fld input.code{text-transform:uppercase;letter-spacing:.2em;font-weight:700}
 .warn{color:#ffd0a0;font-size:14px}
-@media(prefers-reduced-motion:reduce){.tok,.tok.hop svg,.die.roll,.ev.pop{animation:none;transition:none}}
+@keyframes fl{0%,100%{filter:none}30%,70%{filter:brightness(1.8) drop-shadow(0 0 6px #ffd76a)}}.c.flash{animation:fl .8s ease-in-out 3;z-index:3}
+@media(prefers-reduced-motion:reduce){.tok,.tok.hop svg,.die.roll,.ev.pop,.c.flash{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -211,9 +212,9 @@ function reduce(S,a){const k=S.cur,p=S.players[k];
  if(a.t==='tprop'){if(!['roll','end','jail'].includes(S.phase)||S.trade)return;const t={from:k,to:+a.to,give:ints(a.give),get:ints(a.get),gm:money(a.gm),tm:money(a.tm)};if(!validTrade(S,t))return;S.trade=t;lg(S,`{${k}} {${t.to}}-д арилжааны санал тавив`);evt(S,'Арилжааны санал',tdesc(t));return}
  if(a.t==='tacc'||a.t==='tdec'){const t=S.trade;if(!t)return;
   if(a.t==='tdec'){if(a.by!==t.to&&a.by!==t.from)return;lg(S,a.by===t.to?`{${t.to}} арилжаанаас татгалзав`:`{${t.from}} арилжааг цуцлав`);evt(S,'Арилжаа',a.by===t.to?`{${t.to}} татгалзлаа.`:'Цуцлагдлаа.');S.trade=null;return}
-  if(a.by!==t.to)return;S.trade=null;if(!validTrade(S,t)){lg(S,'Арилжаа хүчингүй боллоо');return}
+  if(a.by!==t.to)return;S.trade=null;if(!validTrade(S,t)){const why=t.gm>S.players[t.from].money||t.tm>S.players[t.to].money?'мөнгө хүрэлцэхгүй болсон':'газрын эзэмшил эсвэл гэр өөрчлөгдсөн';lg(S,'Арилжаа хүчингүй: '+why);evt(S,'Арилжаа хүчингүй',why+'.');return}
   t.give.forEach(i=>S.own[i]=t.to);t.get.forEach(i=>S.own[i]=t.from);const A=S.players[t.from],Bp=S.players[t.to];A.money+=t.tm-t.gm;Bp.money+=t.gm-t.tm;
-  lg(S,`Арилжаа: ${tdesc(t)}`);evt(S,'Арилжаа амжилттай!',tdesc(t));return}
+  lg(S,`Арилжаа: ${tdesc(t)}`);evt(S,'Арилжаа амжилттай!',[...t.give.map(i=>`${B[i].name} → {${t.to}}`),...t.get.map(i=>`${B[i].name} → {${t.from}}`),t.gm?`${T(t.gm)} → {${t.to}}`:'',t.tm?`${T(t.tm)} → {${t.from}}`:''].filter(Boolean).join(' · '));return}
  if(['build','sell','mort','unm'].includes(a.t)){if(['roll','end','jail'].includes(S.phase))manage(S,a,k);return}
  if(a.t==='finish'){if(S.phase!=='over')over(S);return}
  if(a.t==='roll'&&S.phase==='roll'){const x=d6(),y=d6();S.dice=[x,y];S.rn=(S.rn||0)+1;lg(S,`{${k}} ${x}+${y}=${x+y} хаяв`);
@@ -252,7 +253,7 @@ function renderBoard(S){if(!inGame(S))S=null;
   const h=S?S.h[s.i]:0,o=S?S.own[s.i]:-1,mt=S?S.mt[s.i]:0;
   const band=s.g?`<div class="band" style="background:${GC[s.g]}">${h===5?'<i class="o"></i>':'<i class="g"></i>'.repeat(h)}</div>`:'';
   const ic={chance:'<b style="font-size:1.8em;color:#f6d98a">?</b>',chest:'<b style="font-size:1.5em;color:#f6d98a">◆</b>',tax:'<b style="color:#f6d98a">₮</b>',rail:'<b style="color:#f6d98a">⇄</b>',util:'<b style="color:#f6d98a">ϟ</b>'}[s.type]||'';
-  el.className='c '+el.dataset.side+(mt?' mort':'');el.style.boxShadow=o>=0&&S.players[o]?`inset 0 0 0 max(3px,.55cqw) ${esc(S.players[o].color)}`:'';
+  el.className='c '+el.dataset.side+(mt?' mort':'')+(el.classList.contains('flash')?' flash':'');el.style.boxShadow=o>=0&&S.players[o]?`inset 0 0 0 max(3px,.55cqw) ${esc(S.players[o].color)}`:'';
   el.innerHTML=band+`<div class="tx">${ic}<span>${s.name}</span>${s.price?`<span class="pr">${T(s.price)}</span>`:''}</div>`+(o>=0&&S.players[o]?`<i class="own" style="background:${esc(S.players[o].color)}"></i>`:'')})}
 function renderPlayers(S){const ps=S?S.players:[];
  $('#pls').innerHTML=ps.map((p,k)=>{const n=inGame(S)?S.own.filter(x=>x===k).length:0;return `<div class="pl${inGame(S)&&k===S.cur&&S.phase!=='over'?' on':''}${p.out?' out':''}">${fig(esc(p.color),p.girl)}<div class="n">${esc(p.name)}${p.uid&&p.uid===me?' (та)':''}<small>${p.bot?'Бот':'Хүн'}${inGame(S)?` · ${n} газар${p.jail?' · хоригдсон':''}${p.free?' · эрх '+p.free:''}`:''}${S.host&&p.uid===S.host?' · хост':''}</small></div>${inGame(S)?`<div class="m">${T(p.money)}</div>`:''}</div>`}).join('')||'<p class="note">Тоглоом эхлээгүй байна.</p>'}
@@ -283,7 +284,7 @@ function renderAct(S){
  if(S.phase==='buy'){const s=B[S.pend];return buttons(`<b>${s.name}</b>-г ${T(s.price)}-р худалдаж авах уу? Танд ${T(p.money)} байна.`,[['buy','Худалдаж авах','pri'],['skip','Алгасах']])}
  if(S.phase==='end')return buttons('Ээлжээ дуусгах уу? Өмнө нь нүдэн дээр дарж гэр барьж, барьцаалж болно.',[['end','Ээлж дуусгах','pri']])}
 function renderAll(S){renderTrade(S);renderBoard(S);renderPlayers(S);renderTokens(S);renderLog(S);renderHeader(S);if(sel!==null)detail(sel)}
-async function onState(S){const prev=STATE;STATE=S;renderAll(S);const g=++animGen;
+async function onState(S){const prev=STATE;STATE=S;renderAll(S);if(prev&&inGame(prev)&&inGame(S))S.own.forEach((o,i)=>{if(prev.own[i]!==o&&prev.own[i]>=0){const c=cells[i];c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2600)}});const g=++animGen;
  if(inGame(S)){if(prev&&inGame(prev)&&S.rn!==prev.rn)await rollAnim(S);
   if(g!==animGen)return;say('…');await animate(S,g);if(g!==animGen)return;renderEv(S)}
  renderAct(S);if(sel!==null)detail(sel);scheduleBot(S)}
